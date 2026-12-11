@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T00:00:00Z",
+  "title": "Design System: SideQuest LAN Chat",
+  "extensions": {
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button-background",
+        "value": "background .15s",
+        "purpose": "Button hover transition."
+      },
+      {
+        "name": "cursor-blink",
+        "value": "blink 1.2s step-end 4",
+        "purpose": "Welcome cursor; keyframe at 50% sets opacity to 0."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "800px"
+      },
+      {
+        "name": "mobile",
+        "value": "580px"
+      },
+      {
+        "name": "tall-height",
+        "value": "850px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Outlined room-link action.",
+      "html": "<button class=\"ds-button\">Salin link ruang</button>",
+      "css": ".ds-button{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;font-size:13px;color:var(--text);border:1px solid var(--rule);background:transparent;border-radius:4px;padding:10px 14px;cursor:pointer;transition:background .15s;}.ds-button:hover{background:#25311f}.ds-button:focus-visible{outline:2px solid var(--green);outline-offset:4px;}.ds-button:disabled{cursor:wait;opacity:.55}"
+    },
+    {
+      "name": "Entry button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid green nickname entry action.",
+      "html": "<button class=\"ds-entry\">Masuk \u21b5</button>",
+      "css": ".ds-entry{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;font-size:13px;color:var(--text);border:1px solid var(--rule);background:transparent;border-radius:4px;padding:10px 14px;cursor:pointer;transition:background .15s;border:0;background:var(--green);color:#17200f;font-weight:700;white-space:nowrap}.ds-entry:hover{background:#caf5a6}.ds-entry:focus-visible{outline:2px solid var(--green);outline-offset:4px;}.ds-entry:disabled{cursor:wait;opacity:.55}"
+    },
+    {
+      "name": "Send button",
+      "kind": "button",
+      "description": "Green text action in the composer.",
+      "html": "<button class=\"ds-send\">Kirim \u21b5</button>",
+      "css": ".ds-send{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;font-size:13px;color:var(--text);border:1px solid var(--rule);background:transparent;border-radius:4px;padding:10px 14px;cursor:pointer;transition:background .15s;border:0;color:var(--green);padding:8px}.ds-send:hover{background:#25311f}.ds-send:focus-visible{outline:2px solid var(--green);outline-offset:4px;}.ds-send:disabled{cursor:wait;opacity:.55}"
+    },
+    {
+      "name": "Nickname field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Prompt and input within the join surface.",
+      "html": "<div class=\"ds-field\"><span>&gt;</span><input aria-label=\"Nickname\" placeholder=\"misalnya: penghuni_wifi\"></div>",
+      "css": ".ds-field{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;display:flex;align-items:center;gap:12px;border:1px solid #56664a;padding:5px 5px 5px 16px;border-radius:4px;background:var(--surface);color:var(--green)}.ds-field:focus-within{border-color:var(--green)}.ds-field input{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;flex:1;min-width:0;width:100%;font-size:12px;background:transparent;color:var(--text);border:0;outline:none;padding:12px 0}.ds-field input::placeholder{color:var(--muted)}.ds-field input:focus-visible{outline:2px solid var(--green);outline-offset:4px;}"
+    },
+    {
+      "name": "Transcript message",
+      "kind": "custom",
+      "description": "Timestamp and message columns; green identifies the current user.",
+      "html": "<div class=\"ds-message\"><time>12:34</time><div class=\"ds-body\"><span class=\"ds-name\">kamu</span>Halo semua.</div></div>",
+      "css": ".ds-message{font-family:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;display:grid;grid-template-columns:47px minmax(0,1fr);column-gap:16px;padding:10px 0;line-height:1.7;font-size:12px;color:var(--text)}.ds-message time{color:var(--muted);font-size:10px;padding-top:2px}.ds-body{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}.ds-name{font-weight:600;color:var(--green);margin-right:12px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A shared local terminal",
+    "overview": "Source-derived documentation of charcoal surfaces, phosphor green prompts, warm pale text, monospace typography, and fine rules. No browser review was available.",
+    "keyCharacteristics": [
+      "Flat tonal surfaces",
+      "Compact monospace hierarchy",
+      "Aligned transcript columns",
+      "Green prompts and self identity"
+    ],
+    "rules": [],
+    "dos": [
+      "Do preserve visible keyboard focus and text wrapping."
+    ],
+    "donts": [
+      "Do not introduce shadows or message bubbles that depart from the implemented terminal styling."
+    ]
+  }
+}

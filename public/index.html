@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101310">
+  <meta name="description" content="Satu jaringan, satu ruang obrolan. Masuk dengan nickname dan chat bersama lewat Wi-Fi lokal.">
+  <title>SideQuest / LAN Chat</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<!-- THESIS: A shared local terminal, opened with only a nickname.
+OWN-WORLD: Charcoal shell, phosphor green prompt, warm white text, monospace data, fine rules.
+STORY: Choose a nickname, enter the shared room, share the LAN URL.
+FIRST VIEWPORT: Full-height terminal with a readable welcome prompt, lower message composer and right presence rail.
+FORM: User-pinned browser terminal; seed 88ccb7ea, user commitment overrides random direction.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SideQuest beranda"><span class="brand-mark" aria-hidden="true">&gt;_</span> sidequest<span class="brand-divider">/</span><span class="brand-sub">lan chat</span></a>
+      <div class="connection"><span id="status-dot" class="dot"></span><span id="connection">jaringan lokal</span></div>
+    </header>
+    <div class="workspace">
+      <section class="terminal" aria-label="Ruang chat">
+        <div class="terminal-bar"><span><span class="green">#</span> ruang-bersama</span><span class="subtle">nickname only · no accounts</span></div>
+        <div id="room-layout" class="room-layout">
+        <section id="game-pane" class="game-pane" aria-labelledby="game-title" hidden>
+          <div class="game-heading"><h1 id="game-title">Siapa penyusupnya?</h1><span id="game-round" class="green">LOBI</span></div>
+          <p class="game-intro">4–12 pemain · 1 Undercover · 1 Mr. White · sisanya Villager</p>
+          <p id="game-status" class="game-status" role="status">Menghubungkan ke lobi…</p>
+          <p id="game-notice" class="game-notice"></p>
+          <section id="white-reveal" class="white-reveal" aria-labelledby="white-title" hidden>
+            <h2 id="white-title">Mr. White terungkap</h2>
+            <p id="white-description"></p>
+          </section>
+          <section id="game-secret" class="game-secret" aria-label="Kata pribadi" hidden>
+            <div><h2>Kata rahasia kamu</h2><p id="secret-hint">Hanya untuk kamu. Jangan sebut kata ini langsung.</p></div>
+            <button id="toggle-secret" type="button" aria-expanded="false" aria-controls="secret-word">Lihat kata</button>
+            <strong id="secret-word" class="secret-word" hidden></strong>
+          </section>
+          <div class="game-actions">
+            <button id="game-join" class="game-primary" type="button" hidden>Gabung game</button>
+            <button id="game-start" class="game-primary" type="button" hidden>Mulai game</button>
+            <button id="game-leave" type="button" hidden>Keluar game</button>
+            <button id="game-skip" type="button" hidden>Lewati pemain offline</button>
+            <button id="game-reset" type="button" hidden>Kembali ke lobi</button>
+          </div>
+          <p id="game-error" class="error" role="alert"></p>
+          <button id="game-retry" type="button" hidden>Coba lagi memuat lobi</button>
+          <form id="clue-form" class="game-form" hidden><label for="clue-text">Giliranmu. Beri satu petunjuk singkat.</label><div><input id="clue-text" placeholder="Jangan tulis kata rahasiamu…" maxlength="100" required autocomplete="off"><button type="submit" class="game-primary">Kirim petunjuk</button></div></form>
+          <form id="guess-form" class="game-form" hidden><label for="guess-text">Kesempatan Mr. White: apa kata Villager?</label><div><input id="guess-text" placeholder="Satu tebakan terakhir…" maxlength="50" required autocomplete="off"><button type="submit" class="game-primary">Kirim tebakan</button></div></form>
+          <section id="game-result" class="game-result" hidden>
+            <h2 id="result-title"></h2><p id="result-words"></p>
+            <table class="result-table"><caption>Peran semua pemain</caption><thead><tr><th scope="col">Pemain</th><th scope="col">Peran</th><th scope="col">Kata</th></tr></thead><tbody id="result-players"></tbody></table>
+          </section>
+          <section id="game-roster" class="game-players"><h2 id="game-player-count">Pemain</h2><ul id="game-players"></ul></section>
+          <section id="clue-history" class="clue-history" hidden><h2>Jejak petunjuk</h2><ol id="clue-list"></ol></section>
+          <section class="game-rules" aria-labelledby="rules-title"><h2 id="rules-title">Cara main</h2><p>Gabung game, lalu host mulai. Villager mendapat kata yang sama; Undercover mendapat kata mirip. Keduanya tidak diberi tahu perannya. Mr. White tidak mendapat kata.</p><p>Beri petunjuk bergiliran tanpa menyebut kata sendiri. Diskusi lewat chat di layar ini, lalu voting pemain yang dicurigai. Suara terbanyak gugur; seri berarti lanjut ronde tanpa eliminasi.</p><p>Villager menang jika semua penyusup gugur. Undercover/Mr. White menang sebagai tim penyusup jika bertahan hingga tersisa 2 pemain. Mr. White yang tereliminasi punya satu kesempatan menebak kata Villager untuk menang sendiri.</p><p>Pemain yang keluar atau offline lebih dari sekitar 45 detik gugur. Host boleh melewati giliran pemain offline dan membatalkan game. Permainan tersimpan sementara di server.</p></section>
+        </section>
+        <section id="chat-pane" class="chat-pane" aria-labelledby="chat-title">
+        <header id="chat-heading" class="chat-heading" hidden><h2 id="chat-title">Chat bersama</h2><span>Diskusi di sini, game tetap terlihat.</span></header>
+        <div id="log" class="log" role="log" aria-label="Pesan chat" aria-live="polite" aria-relevant="additions" tabindex="0">
+          <section class="welcome" id="welcome">
+            <div class="wordmark" aria-hidden="true">SIDE<span>QUEST</span><span class="cursor">_</span></div>
+            <h1>Satu jaringan.<br>Satu obrolan.</h1>
+            <p>Tempat singgah buat orang-orang di Wi-Fi yang sama.<br class="desktop-break"> Pilih nickname, lalu mulai ngobrol.</p>
+            <div class="boot-lines"><p><span class="green">[ok]</span> ruang bersama siap</p><p><span class="green">[ok]</span> tanpa akun, tanpa password</p><p><span class="muted">[--]</span> menunggu kamu bergabung…</p></div>
+            <form id="join-form" class="join-form">
+              <label for="nickname">Nickname kamu</label>
+              <div class="join-input"><span class="green" aria-hidden="true">&gt;</span><input id="nickname" name="nickname" placeholder="misalnya: penghuni_wifi" autocomplete="nickname" minlength="2" maxlength="20" pattern="[a-zA-Z0-9_-]{2,20}" required autofocus aria-describedby="nickname-hint join-error"><button id="join-button" type="submit">Masuk <span aria-hidden="true">↵</span></button></div>
+              <small id="nickname-hint">2–20 karakter. Huruf, angka, _ atau -.</small>
+              <p id="join-error" class="error" role="alert"></p>
+            </form>
+          </section>
+          <div id="messages"></div>
+        </div>
+        <button id="new-messages" class="new-messages" hidden>Pesan baru ↓</button>
+        <div id="chat-input" class="chat-input" hidden>
+          <section id="gif-picker" class="gif-picker" aria-labelledby="gif-title" hidden>
+            <div class="gif-picker-heading"><h2 id="gif-title">GIF reaksi</h2><button id="gif-close" type="button" aria-label="Tutup pilihan GIF">Tutup</button></div>
+            <form id="gif-search-form"><label class="sr-only" for="gif-search">Cari di koleksi GIF reaksi</label><input id="gif-search" type="search" placeholder="Cari reaksi: ketawa, kaget, curiga…" maxlength="80" autocomplete="off"><button type="submit">Cari</button></form>
+            <p id="gif-status" class="gif-status" role="status">Memuat pilihan GIF…</p>
+            <div id="gif-grid" class="gif-grid"></div>
+            <p class="gif-credit">Pilih untuk mengirim · tersimpan di server LAN · <a href="/gif-credits" target="_blank" rel="noopener noreferrer">Sumber koleksi</a></p>
+          </section>
+          <div class="input-meta"><span id="input-identity"></span><span>Enter untuk kirim</span></div>
+          <form id="message-form"><label class="sr-only" for="message">Pesan</label><button id="gif-attach" class="gif-attach" type="button" aria-label="Pilih GIF reaksi" aria-expanded="false" aria-controls="gif-picker">GIF</button><input id="message" name="message" placeholder="Tulis sesuatu, atau /help" autocomplete="off" maxlength="1000" required><button id="send-button" type="submit" aria-label="Kirim pesan">Kirim <span aria-hidden="true">↵</span></button></form>
+          <p id="send-error" class="error" role="alert"></p>
+        </div>
+        </section>
+        </div>
+        <footer class="terminal-footer"><span><span class="green">●</span> <span id="footer-state">siap terhubung</span></span><span>pesan sementara · tersimpan selama server hidup</span></footer>
+      </section>
+      <aside class="sidebar" aria-label="Informasi ruang">
+        <section class="people"><div class="section-title"><h2>Di ruangan</h2><span id="online-count">—</span></div><ul id="users"><li class="empty-person">Masuk untuk melihat siapa<br>yang ada di sini.</li></ul></section>
+        <section class="invite"><h2>Ajak teman mampir.</h2><p>Buka alamat yang sama dari perangkat di Wi-Fi ini.</p><button id="copy-link" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>Salin link ruang</button><p id="copy-status" class="copy-status" role="status"></p><input id="share-url" class="share-url" readonly aria-label="Alamat ruang untuk dibagikan" hidden></section>
+        <section id="commands" class="commands"><h2>Perintah singkat</h2><dl><div><dt>/help</dt><dd>bantuan</dd></div><div><dt>/who</dt><dd>siapa online</dd></div><div><dt>/clear</dt><dd>bersihkan layar</dd></div><div><dt>/nick nama</dt><dd>ganti nickname</dd></div><div><dt>/leave</dt><dd>keluar ruang</dd></div></dl></section>
+        <div class="sidebar-bottom"><p>Obrolan kecil.<br>Koneksi beneran.</p><span>HANYA DI JARINGAN LOKAL</span></div>
+      </aside>
+    </div>
+    <div id="announcement" class="sr-only" role="status"></div>
+  </main>
+</body>
+</html>
